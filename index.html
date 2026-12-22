@@ -779,7 +779,8 @@ function setupDock(){if(dockTw){dockTw.scrollTrigger&&dockTw.scrollTrigger.kill(
   const eb=document.querySelector('.eyebrow'),hh=hdr.getBoundingClientRect().height;
   const ph=document.querySelector('.kd-photo');
   const ebTop=eb?eb.getBoundingClientRect().top+scrollY:1e9;
-  window.dockEnd=Math.max(dy,ebTop-hh-36);   /* KD finishes forming just as the eyebrow + headline reach the top */
+  window.dockEnd=innerWidth<=760?Math.max(140,Math.round(Math.abs(dy)*.75)):Math.max(dy,ebTop-hh-36);   /* phones: KD finishes docking first, then the headline words get the screen to themselves */
+   window.dockDy=dy;   /* KD finishes forming just as the eyebrow + headline reach the top */
   const tl=gsap.timeline({scrollTrigger:{start:0,end:window.dockEnd,scrub:.15}});
   gsap.set(wlEl,{x:offC});
   tl.fromTo(wmEl,{x:dxC,y:dy,scale:S2,transformOrigin:'0 0'},{x:xEnd,y:yEnd,scale:1,ease:'power1.inOut',duration:1,immediateRender:true},0);
@@ -908,8 +909,9 @@ if(lenis){lenis.on('scroll',({velocity})=>{const s=1+Math.min(Math.abs(velocity)
    const L0=lines.find(L=>L.items.length>1)||lines[0];let gap=L0.items.length>1?L0.items[1].l-(L0.items[0].l+L0.items[0].wd):fh*.25;const info=t=>R.find(r=>r.t===t);
    const dot=info('.');const place=S=>{const m={};S.forEach((ln,li)=>{let px=lines[li].items[0].l;ln.forEach(t=>{const r=info(t);m[t]={x:px-r.l,y:lines[li].top-r.top};px+=r.wd;if(t==='use'&&dot){m['.']={x:px-dot.l,y:lines[li].top-dot.top};px+=dot.wd}px+=gap})});if(dot&&!m['.'])m['.']={x:0,y:0};return m};
    const g0=gap;gap=gap*1.5;const p0=place(S0);gap=g0;const p1=place(S1),W=innerWidth,sm=W<700;
-   R.forEach(r=>gsap.set(r.w,{x:rnd(W*.03,W*(sm?.62:.7))-r.l,y:rnd(sm?-240:-300,sm?320:380),rotation:rnd(-40,40),scale:rnd(.55,1.6),opacity:rnd(.15,.45),filter:'blur('+rnd(0,2.5).toFixed(1)+'px)'}));
-   tl=gsap.timeline({scrollTrigger:{trigger:h1,start:'top bottom',end:()=>'top '+Math.round(hdr.getBoundingClientRect().height+56)+'px',scrub:.6,invalidateOnRefresh:false,
+   R.forEach(r=>gsap.set(r.w,{x:rnd(W*.03,W*(sm?.62:.7))-r.l,y:rnd(sm?0:-300,sm?260:380),rotation:rnd(-40,40),scale:rnd(.55,1.6),opacity:rnd(.15,.45),filter:'blur('+rnd(0,2.5).toFixed(1)+'px)'}));
+   tl=gsap.timeline({scrollTrigger:{trigger:h1,start:()=>{const nat=h1.getBoundingClientRect().top+scrollY-innerHeight;   /* phones: the scattered words wait until KRISHNA DEV has mostly docked, so they never mix with the name */
+       return innerWidth<=760&&window.dockEnd?Math.max(nat,Math.round(window.dockEnd)):nat},end:()=>'top '+Math.round(hdr.getBoundingClientRect().height+56)+'px',scrub:.6,invalidateOnRefresh:false,
      onUpdate(st){const lit=st.progress>.985;['messy','data'].forEach(t=>{const w=byT(t);if(w)w.classList.toggle('lit',lit)})}}});
    tl.to(h1,{opacity:1,duration:.06,ease:'none'},0);
    R.forEach((r,i)=>{const t=r.t,ok1=!PERM[t];
